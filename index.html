@@ -16,51 +16,66 @@
 
     <section class="mode-select">
       <p class="mode-label">练习题型</p>
-      <div class="mode-options">
-        <label class="mode-option">
-          <input type="checkbox" name="typeFilter" value="wuxing" checked />
-          <span>五行生克</span>
-        </label>
-        <label class="mode-option">
-          <input type="checkbox" name="typeFilter" value="hehua" checked />
-          <span>天干合化</span>
-        </label>
-        <label class="mode-option">
-          <input type="checkbox" name="typeFilter" value="chong" checked />
-          <span>天干相冲</span>
-        </label>
-        <label class="mode-option">
-          <input type="checkbox" name="typeFilter" value="month" checked />
-          <span>月份地支</span>
-        </label>
-        <label class="mode-option">
-          <input type="checkbox" name="typeFilter" value="season" checked />
-          <span>地支四季</span>
-        </label>
-        <label class="mode-option">
-          <input type="checkbox" name="typeFilter" value="hour" checked />
-          <span>地支时辰</span>
-        </label>
-        <label class="mode-option">
-          <input type="checkbox" name="typeFilter" value="direction" checked />
-          <span>地支方位</span>
-        </label>
-        <label class="mode-option">
-          <input type="checkbox" name="typeFilter" value="color" checked />
-          <span>地支颜色</span>
-        </label>
-        <label class="mode-option">
-          <input type="checkbox" name="typeFilter" value="zodiac" checked />
-          <span>地支生肖</span>
-        </label>
-        <label class="mode-option">
-          <input type="checkbox" name="typeFilter" value="personality" checked />
-          <span>地支性格</span>
-        </label>
-        <label class="mode-option">
-          <input type="checkbox" name="typeFilter" value="body" checked />
-          <span>地支脏腑</span>
-        </label>
+      <div class="type-dropdown" id="typeDropdown">
+        <button type="button" class="type-dropdown-toggle" id="typeDropdownToggle" aria-expanded="false">
+          <span id="typeSummary">全部题型（混合）</span>
+        </button>
+        <div class="type-dropdown-panel" id="typeDropdownPanel" hidden>
+          <label class="type-option type-option-all">
+            <input type="checkbox" id="typeSelectAll" checked />
+            <span>全选</span>
+          </label>
+          <div class="type-option-list">
+            <label class="type-option">
+              <input type="checkbox" name="typeFilter" value="wuxing" checked />
+              <span>五行生克</span>
+            </label>
+            <label class="type-option">
+              <input type="checkbox" name="typeFilter" value="hehua" checked />
+              <span>天干合化</span>
+            </label>
+            <label class="type-option">
+              <input type="checkbox" name="typeFilter" value="chong" checked />
+              <span>天干相冲</span>
+            </label>
+            <label class="type-option">
+              <input type="checkbox" name="typeFilter" value="month" checked />
+              <span>月份地支</span>
+            </label>
+            <label class="type-option">
+              <input type="checkbox" name="typeFilter" value="season" checked />
+              <span>地支四季</span>
+            </label>
+            <label class="type-option">
+              <input type="checkbox" name="typeFilter" value="hour" checked />
+              <span>地支时辰</span>
+            </label>
+            <label class="type-option">
+              <input type="checkbox" name="typeFilter" value="direction" checked />
+              <span>地支方位</span>
+            </label>
+            <label class="type-option">
+              <input type="checkbox" name="typeFilter" value="color" checked />
+              <span>地支颜色</span>
+            </label>
+            <label class="type-option">
+              <input type="checkbox" name="typeFilter" value="zodiac" checked />
+              <span>地支生肖</span>
+            </label>
+            <label class="type-option">
+              <input type="checkbox" name="typeFilter" value="personality" checked />
+              <span>地支性格</span>
+            </label>
+            <label class="type-option">
+              <input type="checkbox" name="typeFilter" value="body" checked />
+              <span>地支脏腑</span>
+            </label>
+            <label class="type-option">
+              <input type="checkbox" name="typeFilter" value="shishen" checked />
+              <span>十神干支</span>
+            </label>
+          </div>
+        </div>
       </div>
     </section>
 
@@ -167,6 +182,89 @@
           </label>
         </div>
 
+        <div id="shishenFields" hidden>
+          <label>
+            <span>比肩天干</span>
+            <input name="bijianGan" maxlength="4" />
+          </label>
+          <label>
+            <span>比肩地支</span>
+            <input name="bijianZhi" maxlength="8" />
+          </label>
+          <label>
+            <span>劫财天干</span>
+            <input name="jiecaiGan" maxlength="4" />
+          </label>
+          <label>
+            <span>劫财地支</span>
+            <input name="jiecaiZhi" maxlength="8" />
+          </label>
+          <label>
+            <span>食神天干</span>
+            <input name="shishenGan" maxlength="4" />
+          </label>
+          <label>
+            <span>食神地支</span>
+            <input name="shishenZhi" maxlength="8" />
+          </label>
+          <label>
+            <span>伤官天干</span>
+            <input name="shangguanGan" maxlength="4" />
+          </label>
+          <label>
+            <span>伤官地支</span>
+            <input name="shangguanZhi" maxlength="8" />
+          </label>
+          <label>
+            <span>偏财天干</span>
+            <input name="piancaiGan" maxlength="4" />
+          </label>
+          <label>
+            <span>偏财地支</span>
+            <input name="piancaiZhi" maxlength="8" />
+          </label>
+          <label>
+            <span>正财天干</span>
+            <input name="zhengcaiGan" maxlength="4" />
+          </label>
+          <label>
+            <span>正财地支</span>
+            <input name="zhengcaiZhi" maxlength="8" />
+          </label>
+          <label>
+            <span>偏官/七杀天干</span>
+            <input name="pianguanGan" maxlength="4" />
+          </label>
+          <label>
+            <span>偏官/七杀地支</span>
+            <input name="pianguanZhi" maxlength="8" />
+          </label>
+          <label>
+            <span>正官天干</span>
+            <input name="zhengguanGan" maxlength="4" />
+          </label>
+          <label>
+            <span>正官地支</span>
+            <input name="zhengguanZhi" maxlength="8" />
+          </label>
+          <label>
+            <span>偏印/枭神天干</span>
+            <input name="pianyinGan" maxlength="4" />
+          </label>
+          <label>
+            <span>偏印/枭神地支</span>
+            <input name="pianyinZhi" maxlength="8" />
+          </label>
+          <label>
+            <span>正印天干</span>
+            <input name="zhengyinGan" maxlength="4" />
+          </label>
+          <label>
+            <span>正印地支</span>
+            <input name="zhengyinZhi" maxlength="8" />
+          </label>
+        </div>
+
         <div class="actions">
           <button type="submit" id="checkBtn">核对</button>
           <button type="button" id="nextBtn" hidden>下一题</button>
@@ -176,6 +274,6 @@
       <p class="feedback" id="feedback" hidden></p>
     </section>
   </main>
-  <script src="app.js?v=11"></script>
+  <script src="app.js?v=16"></script>
 </body>
 </html>

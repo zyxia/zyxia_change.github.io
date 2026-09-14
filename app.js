@@ -179,6 +179,52 @@ const STEM_ELEMENT = {
   癸: "水",
 };
 
+const STEM_YANG = {
+  甲: true,
+  乙: false,
+  丙: true,
+  丁: false,
+  戊: true,
+  己: false,
+  庚: true,
+  辛: false,
+  壬: true,
+  癸: false,
+};
+
+const STEMS_BY_ELEMENT = {
+  木: ["甲", "乙"],
+  火: ["丙", "丁"],
+  土: ["戊", "己"],
+  金: ["庚", "辛"],
+  水: ["壬", "癸"],
+};
+
+const BRANCHES_BY_POLARITY = {
+  木: { yang: ["寅"], yin: ["卯"] },
+  火: { yang: ["午"], yin: ["巳"] },
+  土: { yang: ["辰", "戌"], yin: ["丑", "未"] },
+  金: { yang: ["申"], yin: ["酉"] },
+  水: { yang: ["子"], yin: ["亥"] },
+};
+
+const DAY_MASTER_STEMS = Object.keys(STEM_ELEMENT);
+
+function stemsByPolarity(element, yang) {
+  return STEMS_BY_ELEMENT[element].filter((stem) => STEM_YANG[stem] === yang);
+}
+
+function branchesByPolarity(element, yang) {
+  return BRANCHES_BY_POLARITY[element][yang ? "yang" : "yin"];
+}
+
+function shishenPair(element, yang) {
+  return {
+    gan: stemsByPolarity(element, yang),
+    zhi: branchesByPolarity(element, yang),
+  };
+}
+
 const STEM_PARTNER = {};
 const STEM_RESULT = {};
 for (const pair of HEHUA_PAIRS) {
@@ -211,13 +257,25 @@ const colorFields = document.getElementById("colorFields");
 const zodiacFields = document.getElementById("zodiacFields");
 const personalityFields = document.getElementById("personalityFields");
 const bodyFields = document.getElementById("bodyFields");
+const shishenFields = document.getElementById("shishenFields");
 const feedback = document.getElementById("feedback");
 const checkBtn = document.getElementById("checkBtn");
 const nextBtn = document.getElementById("nextBtn");
 const streakEl = document.getElementById("streak");
 const correctEl = document.getElementById("correct");
 const totalEl = document.getElementById("total");
+const typeDropdown = document.getElementById("typeDropdown");
+const typeDropdownToggle = document.getElementById("typeDropdownToggle");
+const typeDropdownPanel = document.getElementById("typeDropdownPanel");
+const typeSummary = document.getElementById("typeSummary");
+const typeSelectAll = document.getElementById("typeSelectAll");
 const typeFilters = [...document.querySelectorAll('input[name="typeFilter"]')];
+const TYPE_LABELS = Object.fromEntries(
+  typeFilters.map((input) => [
+    input.value,
+    input.parentElement.querySelector("span").textContent.trim(),
+  ])
+);
 
 let mode = "wuxing";
 let current = "木";
@@ -367,10 +425,46 @@ function showMode(nextMode) {
   zodiacFields.hidden = mode !== "zodiac";
   personalityFields.hidden = mode !== "personality";
   bodyFields.hidden = mode !== "body";
+  shishenFields.hidden = mode !== "shishen";
 }
 
 function getSelectedTypes() {
   return typeFilters.filter((input) => input.checked).map((input) => input.value);
+}
+
+function updateTypeSummary() {
+  const selected = getSelectedTypes();
+  if (selected.length === 0) {
+    typeSummary.textContent = "请选择题型";
+  } else if (selected.length === typeFilters.length) {
+    typeSummary.textContent = "全部题型（混合）";
+  } else if (selected.length === 1) {
+    typeSummary.textContent = TYPE_LABELS[selected[0]];
+  } else {
+    typeSummary.textContent = `已选 ${selected.length} 项混合`;
+  }
+
+  typeSelectAll.checked = selected.length === typeFilters.length;
+  typeSelectAll.indeterminate =
+    selected.length > 0 && selected.length < typeFilters.length;
+}
+
+function setTypeDropdownOpen(open) {
+  typeDropdown.classList.toggle("open", open);
+  typeDropdownToggle.setAttribute("aria-expanded", open ? "true" : "false");
+  typeDropdownPanel.hidden = !open;
+}
+
+function onTypeFilterChange(changedInput) {
+  if (getSelectedTypes().length === 0) {
+    changedInput.checked = true;
+    updateTypeSummary();
+    return;
+  }
+
+  updateTypeSummary();
+  lastKey = null;
+  nextQuestion();
 }
 
 function buildPool() {
@@ -387,6 +481,7 @@ function buildPool() {
     ...ZODIAC_BRANCHES.map((branch) => ({ mode: "zodiac", value: branch, key: `zodiac:${branch}` })),
     ...PERSONALITY_BRANCHES.map((branch) => ({ mode: "personality", value: branch, key: `personality:${branch}` })),
     ...BODY_BRANCHES.map((branch) => ({ mode: "body", value: branch, key: `body:${branch}` })),
+    ...DAY_MASTER_STEMS.map((stem) => ({ mode: "shishen", value: stem, key: `shishen:${stem}` })),
   ].filter((item) => selected.has(item.mode));
 }
 
@@ -408,6 +503,15 @@ function pickQuestion() {
     elementEl.dataset.name = current;
     delete elementEl.dataset.kind;
     updateWuxingLabels(current);
+    return true;
+  }
+
+  if (picked.mode === "shishen") {
+    const polarity = STEM_YANG[current] ? "阳" : "阴";
+    promptEl.textContent = `当前日主（${polarity}${STEM_ELEMENT[current]}）`;
+    elementEl.textContent = current;
+    elementEl.dataset.name = STEM_ELEMENT[current];
+    delete elementEl.dataset.kind;
     return true;
   }
 
@@ -507,6 +611,30 @@ function activeInputs() {
   if (mode === "zodiac") return [form.zodiac];
   if (mode === "personality") return [form.personality];
   if (mode === "body") return [form.body];
+  if (mode === "shishen") {
+    return [
+      form.bijianGan,
+      form.bijianZhi,
+      form.jiecaiGan,
+      form.jiecaiZhi,
+      form.shishenGan,
+      form.shishenZhi,
+      form.shangguanGan,
+      form.shangguanZhi,
+      form.piancaiGan,
+      form.piancaiZhi,
+      form.zhengcaiGan,
+      form.zhengcaiZhi,
+      form.pianguanGan,
+      form.pianguanZhi,
+      form.zhengguanGan,
+      form.zhengguanZhi,
+      form.pianyinGan,
+      form.pianyinZhi,
+      form.zhengyinGan,
+      form.zhengyinZhi,
+    ];
+  }
   return [form.chong];
 }
 
@@ -587,6 +715,50 @@ function answerOf() {
       bodyLabel: BRANCH_BODY[current].label,
     };
   }
+  if (mode === "shishen") {
+    const dayElement = STEM_ELEMENT[current];
+    const same = STEM_YANG[current];
+    const opp = !same;
+    const bijie = dayElement;
+    const shishang = SHENG[dayElement];
+    const caixing = KE[dayElement];
+    const guansha = KE_BY[dayElement];
+    const yinxiao = SHENG_BY[dayElement];
+
+    const bijian = shishenPair(bijie, same);
+    const jiecai = shishenPair(bijie, opp);
+    const shishenGod = shishenPair(shishang, same);
+    const shangguan = shishenPair(shishang, opp);
+    const piancai = shishenPair(caixing, same);
+    const zhengcai = shishenPair(caixing, opp);
+    const pianguan = shishenPair(guansha, same);
+    const zhengguan = shishenPair(guansha, opp);
+    const pianyin = shishenPair(yinxiao, same);
+    const zhengyin = shishenPair(yinxiao, opp);
+
+    return {
+      bijianGan: bijian.gan,
+      bijianZhi: bijian.zhi,
+      jiecaiGan: jiecai.gan,
+      jiecaiZhi: jiecai.zhi,
+      shishenGan: shishenGod.gan,
+      shishenZhi: shishenGod.zhi,
+      shangguanGan: shangguan.gan,
+      shangguanZhi: shangguan.zhi,
+      piancaiGan: piancai.gan,
+      piancaiZhi: piancai.zhi,
+      zhengcaiGan: zhengcai.gan,
+      zhengcaiZhi: zhengcai.zhi,
+      pianguanGan: pianguan.gan,
+      pianguanZhi: pianguan.zhi,
+      zhengguanGan: zhengguan.gan,
+      zhengguanZhi: zhengguan.zhi,
+      pianyinGan: pianyin.gan,
+      pianyinZhi: pianyin.zhi,
+      zhengyinGan: zhengyin.gan,
+      zhengyinZhi: zhengyin.zhi,
+    };
+  }
   return {
     chong: STEM_CHONG[current],
   };
@@ -610,19 +782,35 @@ function nextQuestion() {
   feedback.className = "feedback";
 }
 
-function onTypeFilterChange(changedInput) {
-  if (getSelectedTypes().length === 0) {
-    changedInput.checked = true;
-    return;
+function onTypeSelectAllChange() {
+  if (typeSelectAll.checked) {
+    for (const input of typeFilters) input.checked = true;
+  } else {
+    for (const input of typeFilters) input.checked = false;
+    typeFilters[0].checked = true;
   }
-
+  updateTypeSummary();
   lastKey = null;
   nextQuestion();
 }
 
+typeDropdownToggle.addEventListener("click", () => {
+  setTypeDropdownOpen(typeDropdownPanel.hidden);
+});
+
+typeSelectAll.addEventListener("change", onTypeSelectAllChange);
+
 for (const input of typeFilters) {
   input.addEventListener("change", () => onTypeFilterChange(input));
 }
+
+document.addEventListener("click", (event) => {
+  if (!typeDropdown.contains(event.target)) {
+    setTypeDropdownOpen(false);
+  }
+});
+
+updateTypeSummary();
 
 function markFields(expected, given, fields) {
   let allRight = true;
@@ -633,6 +821,39 @@ function markFields(expected, given, fields) {
     if (!ok) allRight = false;
   }
   return allRight;
+}
+
+function parseCharSet(value) {
+  return [
+    ...new Set(
+      normalize(value)
+        .replace(/天干|地支|阳干|阴干/g, "")
+        .replace(/[水火土金木、,，和与及\s]/g, "")
+        .split("")
+        .filter(Boolean)
+    ),
+  ];
+}
+
+function sameCharSet(given, expectedList) {
+  const chars = parseCharSet(given);
+  if (chars.length !== expectedList.length) return false;
+  return expectedList.every((item) => chars.includes(item));
+}
+
+function markSetFields(expected, fields) {
+  let allRight = true;
+  for (const field of fields) {
+    const ok = sameCharSet(form[field].value, expected[field]);
+    form[field].classList.toggle("ok", ok);
+    form[field].classList.toggle("bad", !ok);
+    if (!ok) allRight = false;
+  }
+  return allRight;
+}
+
+function joinChars(list) {
+  return list.join("");
 }
 
 form.addEventListener("submit", (event) => {
@@ -746,6 +967,47 @@ form.addEventListener("submit", (event) => {
       feedback.textContent = `正确。${current}对应${expected.bodyLabel}。`;
     } else {
       feedback.textContent = `再记一遍：${current}对应${expected.bodyLabel}。`;
+    }
+  } else if (mode === "shishen") {
+    const fields = [
+      "bijianGan",
+      "bijianZhi",
+      "jiecaiGan",
+      "jiecaiZhi",
+      "shishenGan",
+      "shishenZhi",
+      "shangguanGan",
+      "shangguanZhi",
+      "piancaiGan",
+      "piancaiZhi",
+      "zhengcaiGan",
+      "zhengcaiZhi",
+      "pianguanGan",
+      "pianguanZhi",
+      "zhengguanGan",
+      "zhengguanZhi",
+      "pianyinGan",
+      "pianyinZhi",
+      "zhengyinGan",
+      "zhengyinZhi",
+    ];
+    allRight = markSetFields(expected, fields);
+    const summary = [
+      `比肩${joinChars(expected.bijianGan)}/${joinChars(expected.bijianZhi)}`,
+      `劫财${joinChars(expected.jiecaiGan)}/${joinChars(expected.jiecaiZhi)}`,
+      `食神${joinChars(expected.shishenGan)}/${joinChars(expected.shishenZhi)}`,
+      `伤官${joinChars(expected.shangguanGan)}/${joinChars(expected.shangguanZhi)}`,
+      `偏财${joinChars(expected.piancaiGan)}/${joinChars(expected.piancaiZhi)}`,
+      `正财${joinChars(expected.zhengcaiGan)}/${joinChars(expected.zhengcaiZhi)}`,
+      `偏官${joinChars(expected.pianguanGan)}/${joinChars(expected.pianguanZhi)}`,
+      `正官${joinChars(expected.zhengguanGan)}/${joinChars(expected.zhengguanZhi)}`,
+      `偏印${joinChars(expected.pianyinGan)}/${joinChars(expected.pianyinZhi)}`,
+      `正印${joinChars(expected.zhengyinGan)}/${joinChars(expected.zhengyinZhi)}`,
+    ].join("；");
+    if (allRight) {
+      feedback.textContent = `正确。日主${current}：${summary}。`;
+    } else {
+      feedback.textContent = `再记一遍。日主${current}：${summary}。`;
     }
   } else {
     const given = {

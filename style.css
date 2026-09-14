@@ -61,47 +61,104 @@ header h1 {
 
 .mode-select {
   margin-bottom: 16px;
+  position: relative;
+  z-index: 5;
 }
 
 .mode-label {
+  display: block;
   margin: 0 0 10px;
   font-size: 0.85rem;
   letter-spacing: 0.2em;
   color: #78716c;
 }
 
-.mode-options {
-  display: grid;
-  grid-template-columns: repeat(2, minmax(0, 1fr));
-  gap: 8px;
+.type-dropdown {
+  position: relative;
 }
 
-.mode-option {
+.type-dropdown-toggle {
+  width: 100%;
   display: flex;
   align-items: center;
-  gap: 8px;
-  padding: 10px 12px;
+  justify-content: space-between;
+  padding: 12px 14px;
   border: 1px solid var(--line);
   border-radius: 10px;
-  background: rgba(250, 246, 239, 0.8);
+  background: var(--paper);
+  color: var(--ink);
+  font: inherit;
+  font-size: 1rem;
+  letter-spacing: 0.06em;
+  text-align: left;
   cursor: pointer;
 }
 
-.mode-option input {
+.type-dropdown-toggle::after {
+  content: "";
+  width: 0;
+  height: 0;
+  margin-left: 12px;
+  border-left: 5px solid transparent;
+  border-right: 5px solid transparent;
+  border-top: 6px solid #78716c;
+  flex-shrink: 0;
+}
+
+.type-dropdown-toggle:focus {
+  outline: 2px solid #a8a29e;
+  outline-offset: 1px;
+}
+
+.type-dropdown.open .type-dropdown-toggle::after {
+  transform: rotate(180deg);
+}
+
+.type-dropdown-panel {
+  position: absolute;
+  top: calc(100% + 6px);
+  left: 0;
+  right: 0;
+  max-height: 280px;
+  overflow: auto;
+  padding: 8px;
+  border: 1px solid var(--line);
+  border-radius: 12px;
+  background: #fffdf8;
+  box-shadow: 0 12px 28px rgba(28, 25, 23, 0.12);
+}
+
+.type-option-all {
+  border-bottom: 1px solid var(--line);
+  margin-bottom: 4px;
+  padding-bottom: 8px !important;
+}
+
+.type-option-list {
+  display: grid;
+  gap: 2px;
+}
+
+.type-option {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 10px 8px;
+  border-radius: 8px;
+  cursor: pointer;
+  font-size: 0.95rem;
+  letter-spacing: 0.04em;
+}
+
+.type-option:hover {
+  background: rgba(231, 223, 210, 0.45);
+}
+
+.type-option input {
   width: auto;
   margin: 0;
   padding: 0;
   accent-color: var(--ink);
-}
-
-.mode-option span {
-  font-size: 0.9rem;
-  letter-spacing: 0.06em;
-}
-
-.mode-option:has(input:checked) {
-  border-color: #a8a29e;
-  background: var(--paper);
 }
 
 .card {
@@ -167,9 +224,20 @@ form {
 #colorFields,
 #zodiacFields,
 #personalityFields,
-#bodyFields {
+#bodyFields,
+#shishenFields {
   display: grid;
   gap: 14px;
+}
+
+#shishenFields {
+  grid-template-columns: 1fr 1fr;
+}
+
+@media (max-width: 420px) {
+  #shishenFields {
+    grid-template-columns: 1fr;
+  }
 }
 
 #wuxingFields[hidden],
@@ -182,7 +250,8 @@ form {
 #colorFields[hidden],
 #zodiacFields[hidden],
 #personalityFields[hidden],
-#bodyFields[hidden] {
+#bodyFields[hidden],
+#shishenFields[hidden] {
   display: none;
 }
 
@@ -251,7 +320,7 @@ button:hover {
 .feedback {
   margin: 16px 0 0;
   line-height: 1.7;
-  min-height: 4.4em;
+  min-height: 8em;
 }
 
 .feedback.ok { color: var(--wood); }
