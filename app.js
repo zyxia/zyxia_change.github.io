@@ -471,6 +471,7 @@ function buildPool() {
   const selected = new Set(getSelectedTypes());
   return [
     ...ELEMENTS.map((name) => ({ mode: "wuxing", value: name, key: `wuxing:${name}` })),
+    ...DAY_MASTER_STEMS.map((stem) => ({ mode: "shishen", value: stem, key: `shishen:${stem}` })),
     ...HEHUA_STEMS.map((stem) => ({ mode: "hehua", value: stem, key: `hehua:${stem}` })),
     ...CHONG_STEMS.map((stem) => ({ mode: "chong", value: stem, key: `chong:${stem}` })),
     ...MONTHS.map((month) => ({ mode: "month", value: month, key: `month:${month.num}` })),
@@ -481,7 +482,6 @@ function buildPool() {
     ...ZODIAC_BRANCHES.map((branch) => ({ mode: "zodiac", value: branch, key: `zodiac:${branch}` })),
     ...PERSONALITY_BRANCHES.map((branch) => ({ mode: "personality", value: branch, key: `personality:${branch}` })),
     ...BODY_BRANCHES.map((branch) => ({ mode: "body", value: branch, key: `body:${branch}` })),
-    ...DAY_MASTER_STEMS.map((stem) => ({ mode: "shishen", value: stem, key: `shishen:${stem}` })),
   ].filter((item) => selected.has(item.mode));
 }
 
